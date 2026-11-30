@@ -207,14 +207,15 @@ a { color: inherit; }
 .metric-strip span { color: var(--muted); font-size: 11px; text-transform: uppercase; }
 
 .editor {
-  &--code {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   display: grid;
   grid-template-columns: var(--palette-width, 230px) minmax(0, 1fr) 6px var(--panel-width, 340px);
   grid-template-rows: minmax(0, 1fr) auto;
   height: calc(100vh - 59px);
+
+  // после базовых колонок: при равной специфичности побеждает последнее правило
+  &--code {
+    grid-template-columns: minmax(0, 1fr);
+  }
 
   &__dock {
     align-items: center;
