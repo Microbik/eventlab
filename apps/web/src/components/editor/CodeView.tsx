@@ -7,17 +7,11 @@ interface CodeViewProps {
   onApply: (code: string) => boolean;
 }
 
-const CODE_WIDTH_KEY = 'eventlab:code-width';
 const CODE_MIN_WIDTH = 280;
-
-function readCodeWidth(): number | null {
-  const stored = Number(window.localStorage.getItem(CODE_WIDTH_KEY));
-  return Number.isFinite(stored) && stored >= CODE_MIN_WIDTH ? stored : null;
-}
 
 export function CodeView({ code, errors, onChange, onApply }: CodeViewProps) {
   const areaRef = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState<number | null>(readCodeWidth);
+  const [width, setWidth] = useState<number | null>(null);
 
   function startResize(event: ReactPointerEvent) {
     event.preventDefault();
@@ -35,10 +29,6 @@ export function CodeView({ code, errors, onChange, onApply }: CodeViewProps) {
     const onUp = () => {
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
-      setWidth((current) => {
-        if (current !== null) window.localStorage.setItem(CODE_WIDTH_KEY, String(Math.round(current)));
-        return current;
-      });
     };
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
@@ -80,12 +70,8 @@ export function CodeView({ code, errors, onChange, onApply }: CodeViewProps) {
           className="code-area__grip"
           role="separator"
           aria-orientation="vertical"
-          title="Перетащите, чтобы изменить ширину поля. Двойной клик — на всю ширину."
+          title="Перетащите, чтобы изменить ширину поля."
           onPointerDown={startResize}
-          onDoubleClick={() => {
-            setWidth(null);
-            window.localStorage.removeItem(CODE_WIDTH_KEY);
-          }}
         />
       </div>
 
