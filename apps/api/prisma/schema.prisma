@@ -1,0 +1,85 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id
+  name         String
+  email        String    @unique
+  passwordHash String
+  color        String    @default("#111111")
+  createdAt    DateTime  @default(now())
+  projects     Project[]
+  sessions     Session[]
+  memberships  ProjectMember[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Project {
+  id          String          @id @default(cuid())
+  name        String
+  description String          @default("")
+  code        String
+  graphJson   String          @default("{}")
+  revision    Int             @default(1)
+  ownerId     String
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  owner       User            @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  notes       Note[]
+  runs        SimulationRun[]
+  members     ProjectMember[]
+}
+
+model ProjectMember {
+  projectId String
+  userId    String
+  createdAt DateTime @default(now())
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, userId])
+  @@index([userId])
+}
+
+model Note {
+  id          String   @id @default(cuid())
+  projectId   String
+  type        String
+  x           Float
+  y           Float
+  width       Float
+  height      Float
+  content     String   @default("")
+  fill        String   @default("#ffffff")
+  zIndex      Int      @default(1)
+  createdById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+}
+
+model SimulationRun {
+  id          String   @id @default(cuid())
+  projectId   String
+  metrics     String
+  events      String
+  nodeMetrics String
+  durationMs  Int
+  createdAt   DateTime @default(now())
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
