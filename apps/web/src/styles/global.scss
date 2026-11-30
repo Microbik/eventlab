@@ -444,12 +444,13 @@ a { color: inherit; }
 }
 
 .code-area__grip {
-  background: var(--line-soft);
+  background: linear-gradient(to right, var(--line-soft) 0 6px, transparent 6px);
   cursor: col-resize;
-  flex: 0 0 6px;
+  flex: 1 0 6px;
+  min-width: 6px;
   touch-action: none;
 
-  &:hover, &:active { background: var(--line); }
+  &:hover, &:active { background: linear-gradient(to right, var(--line) 0 6px, transparent 6px); }
 }
 
 .note {
