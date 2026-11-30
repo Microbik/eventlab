@@ -32,6 +32,7 @@ lint:
   <<: *node
   stage: lint
   script:
+    - npm run build -w @eventlab/domain
     - npm run lint
     - npm run typecheck
 
