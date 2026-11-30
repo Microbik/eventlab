@@ -1,0 +1,55 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: eventlab
+      POSTGRES_PASSWORD: ${STAGING_DB_PASSWORD:?Задайте STAGING_DB_PASSWORD в .env.staging}
+      POSTGRES_DB: eventlab
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U eventlab -d eventlab"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    # порт БД наружу не публикуется
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      HOST: 0.0.0.0
+      DATABASE_URL: postgresql://eventlab:${STAGING_DB_PASSWORD}@db:5432/eventlab?schema=public
+      CORS_ORIGIN: ${STAGING_PUBLIC_URL:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    # порт API наружу не публикуется: веб-nginx проксирует /api/ сам
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      - api
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    # Быстрый туннель: публичный https://<random>.trycloudflare.com, URL виден в `docker compose logs cloudflared`.
+    # Для постоянного URL: зарегистрируйте именованный туннель и замените command на
+    # `tunnel --no-autoupdate run --token ${TUNNEL_TOKEN}` + добавьте ingress-правило на http://web:80.
+    command: tunnel --no-autoupdate --url http://web:80
+    depends_on:
+      - web
+
+volumes:
+  postgres-data:
