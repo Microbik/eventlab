@@ -32,6 +32,8 @@ lint:
   <<: *node
   stage: lint
   script:
+    - npx prisma generate --schema apps/api/prisma/schema.prisma
+    - npm run build -w @eventlab/domain
     - npm run lint
     - npm run typecheck
 
