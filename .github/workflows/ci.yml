@@ -1,0 +1,129 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '24'
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx prisma generate --schema apps/api/prisma/schema.prisma
+      - run: npm run build -w @eventlab/domain
+      - run: npm run lint
+      - run: npm run typecheck
+
+  build:
+    name: Build (Docker)
+    needs: lint
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Lowercase repository name
+        id: repo
+        run: echo "name=${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+      - name: Login to GHCR
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build api image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile.api
+          tags: ghcr.io/${{ steps.repo.outputs.name }}/api:${{ github.sha }}
+          push: ${{ github.ref == 'refs/heads/main' && github.event_name == 'push' }}
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,scope=api,mode=max
+      - name: Build web image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile.web
+          tags: ghcr.io/${{ steps.repo.outputs.name }}/web:${{ github.sha }}
+          push: ${{ github.ref == 'refs/heads/main' && github.event_name == 'push' }}
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,scope=web,mode=max
+
+  test:
+    name: Test
+    needs: build
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: eventlab_test
+          POSTGRES_USER: eventlab
+          POSTGRES_PASSWORD: eventlab
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U eventlab"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://eventlab:eventlab@localhost:5432/eventlab_test?schema=public
+      TEST_DATABASE_URL: postgresql://eventlab:eventlab@localhost:5432/eventlab_test?schema=public
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx prisma generate --schema apps/api/prisma/schema.prisma
+      - run: npx prisma migrate deploy --schema apps/api/prisma/schema.prisma
+      - run: npm run build -w @eventlab/domain
+      - run: npm test
+
+  deploy-staging:
+    name: Deploy to Staging
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: staging
+    env:
+      STAGING_HOST: ${{ secrets.STAGING_HOST }}
+      STAGING_USER: ${{ secrets.STAGING_USER }}
+      STAGING_SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check staging configuration
+        if: env.STAGING_HOST == '' || env.STAGING_USER == '' || env.STAGING_SSH_KEY == ''
+        run: echo "::warning::STAGING_HOST/STAGING_USER/STAGING_SSH_KEY не заданы — деплой пропущен."
+      - name: Build and ship images
+        if: env.STAGING_HOST != '' && env.STAGING_USER != '' && env.STAGING_SSH_KEY != ''
+        run: |
+          echo "$STAGING_SSH_KEY" > /tmp/key && chmod 600 /tmp/key
+          docker build -f Dockerfile.api -t eventlab-api .
+          docker build -f Dockerfile.web -t eventlab-web .
+          docker save eventlab-api eventlab-web | gzip > /tmp/images.tgz
+          scp -i /tmp/key -o StrictHostKeyChecking=no /tmp/images.tgz "$STAGING_USER@$STAGING_HOST":/tmp/
+          scp -i /tmp/key -o StrictHostKeyChecking=no docker-compose.yml "$STAGING_USER@$STAGING_HOST":/opt/eventlab/
+          ssh -i /tmp/key -o StrictHostKeyChecking=no "$STAGING_USER@$STAGING_HOST" "cd /opt/eventlab && docker load < /tmp/images.tgz && docker compose up -d"
