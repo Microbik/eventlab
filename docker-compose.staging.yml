@@ -36,8 +36,10 @@ services:
       context: .
       dockerfile: Dockerfile.web
     restart: unless-stopped
+    # доступен устройствам в локальной сети: http://<LAN-IP-этого-ПК>:8080
+    # (в интернет не выходит; для публикации наружу нужен сервис cloudflared ниже)
     ports:
-      - "127.0.0.1:8080:80"
+      - "8080:80"
     depends_on:
       - api
 
