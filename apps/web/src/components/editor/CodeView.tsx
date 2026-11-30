@@ -80,8 +80,12 @@ export function CodeView({ code, errors, onChange, onApply }: CodeViewProps) {
           className="code-area__grip"
           role="separator"
           aria-orientation="vertical"
-          title="Перетащите, чтобы изменить ширину поля"
+          title="Перетащите, чтобы изменить ширину поля. Двойной клик — на всю ширину."
           onPointerDown={startResize}
+          onDoubleClick={() => {
+            setWidth(null);
+            window.localStorage.removeItem(CODE_WIDTH_KEY);
+          }}
         />
       </div>
 
