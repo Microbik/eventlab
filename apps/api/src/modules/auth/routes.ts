@@ -46,7 +46,7 @@ export async function requireUserId(db: PrismaClient, request: FastifyRequest, n
 export async function authRoutes(app: FastifyInstance, database?: PrismaClient): Promise<void> {
   const db = database ?? prisma;
 
-  app.post('/auth/register', async (request, reply) => {
+  app.post('/auth/register', { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, async (request, reply) => {
     const body = registerSchema.parse(request.body);
     const existing = await db.user.findUnique({ where: { email: body.email.toLowerCase() } });
     if (existing) throw app.httpErrors.conflict('Пользователь с такой почтой уже есть');
@@ -64,7 +64,7 @@ export async function authRoutes(app: FastifyInstance, database?: PrismaClient):
     return reply.code(201).send({ token: session.id, user: { id: user.id, name: user.name, email: user.email } });
   });
 
-  app.post('/auth/login', async (request) => {
+  app.post('/auth/login', { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, async (request) => {
     const body = loginSchema.parse(request.body);
     const user = await db.user.findUnique({ where: { email: body.email.toLowerCase() } });
     if (!user || !verifyPassword(body.password, user.passwordHash)) throw app.httpErrors.unauthorized('Неверная почта или пароль');

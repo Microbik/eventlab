@@ -1,5 +1,6 @@
 import Fastify, { type FastifyInstance } from 'fastify';
 import cors from '@fastify/cors';
+import rateLimit from '@fastify/rate-limit';
 import sensible from '@fastify/sensible';
 import websocket from '@fastify/websocket';
 import { ZodError } from 'zod';
@@ -18,6 +19,7 @@ declare module 'fastify' {
 
 export async function buildApp(database?: PrismaClient): Promise<FastifyInstance> {
   const app = Fastify({
+    trustProxy: true,
     logger: {
       serializers: {
         req(request) {
@@ -31,7 +33,9 @@ export async function buildApp(database?: PrismaClient): Promise<FastifyInstance
   app.decorate('eventlabRevokeProjectMember', (projectId: string, userId: string) => {
     for (const listener of revocationListeners) listener(projectId, userId);
   });
-  await app.register(cors, { origin: process.env.CORS_ORIGIN?.split(',') ?? true });
+  const corsOrigin = process.env.CORS_ORIGIN?.trim();
+  await app.register(cors, { origin: corsOrigin ? corsOrigin.split(',') : true });
+  await app.register(rateLimit, { global: true, max: 300, timeWindow: '1 minute' });
   await app.register(sensible);
   await app.register(websocket, { options: { maxPayload: 1_000_000 } });
 
