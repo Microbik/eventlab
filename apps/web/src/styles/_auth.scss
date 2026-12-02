@@ -1,0 +1,31 @@
+.auth-card {
+  border-radius: 12px;
+  margin: 0 auto;
+  max-width: 980px;
+  padding: 24px;
+
+  .section-title {
+    color: var(--accent);
+    font-size: 14px;
+  }
+
+  .button--primary[data-mode] {
+    background: var(--accent);
+    border-color: var(--accent);
+
+    &:hover:not(:disabled) { background: var(--accent-deep); }
+  }
+
+  .button--primary[type='submit'] {
+    background: var(--green);
+    width: 100%;
+  }
+
+  .auth-demo {
+    background: var(--green-soft);
+    border-radius: 6px;
+    color: var(--green-soft-text);
+    margin: 0;
+    padding: 6px 10px;
+  }
+}

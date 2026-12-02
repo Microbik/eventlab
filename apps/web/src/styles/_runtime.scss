@@ -1,0 +1,49 @@
+.runtime {
+  background: var(--surface);
+  border-left: 1px solid var(--line-soft);
+  bottom: 0;
+  box-shadow: -8px 0 24px rgb(71 32 110 / 10%);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  padding: 14px;
+  position: fixed;
+  right: 0;
+  top: 58px;
+  width: min(420px, 92vw);
+  z-index: 40;
+
+  > * { flex-shrink: 0; }
+
+  &__header { align-items: center; display: flex; gap: 10px; }
+  &__note { margin: 0; }
+  &__metrics { display: grid; gap: 8px; grid-template-columns: repeat(3, 1fr); }
+  &__metrics div { background: var(--surface-muted); border: 1px solid var(--line-soft); border-radius: var(--radius); display: grid; gap: 2px; padding: 8px; }
+  &__metrics strong { font-size: 18px; }
+  &__metrics span { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+  &__charts { display: grid; gap: 10px; }
+  &__chart { background: var(--surface); border: 1px solid var(--line-soft); border-radius: var(--radius); display: grid; gap: 4px; padding: 8px; }
+  &__chart svg { height: auto; width: 100%; }
+  &__chart path { fill: none; stroke: var(--accent); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+  &__axis { stroke: var(--accent); stroke-width: 1; }
+  &__tick { stroke: var(--accent); stroke-width: 1; }
+  &__grid { stroke: var(--line-soft); stroke-width: 0.5; stroke-dasharray: 2 3; }
+  &__tick-label { fill: var(--muted); font-size: 9px; }
+  &__axis-caption { fill: var(--muted); font-size: 9px; letter-spacing: .04em; }
+  &__table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  &__table th, &__table td { border-bottom: 1px solid var(--line-soft); padding: 5px 6px; text-align: left; }
+  &__table th { color: var(--muted); font-weight: 600; text-transform: uppercase; }
+  &__log { background: var(--surface-muted); border: 1px solid var(--line-soft); border-radius: var(--radius); display: grid; gap: 3px; font-size: 11px; max-height: 180px; overflow-y: auto; padding: 8px; }
+}
+
+// в режиме модели прогон живёт в правой колонке редактора, а не оверлеем
+.editor__panel > .runtime {
+  border-left: 0;
+  bottom: auto;
+  box-shadow: none;
+  height: 100%;
+  position: static;
+  top: auto;
+  width: auto;
+}

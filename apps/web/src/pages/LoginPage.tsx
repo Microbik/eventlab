@@ -28,7 +28,7 @@ export function LoginPage({ onAuthed }: { onAuthed: (user: SessionUser) => void 
 
   return (
     <div className="app">
-      <main className="page">
+      <main className="page page--tint">
         <form className="card stack auth-card" onSubmit={submit}>
           <div>
             <h1 className="section-title">EventLab</h1>
@@ -36,8 +36,8 @@ export function LoginPage({ onAuthed }: { onAuthed: (user: SessionUser) => void 
           </div>
 
           <div className="row">
-            <button className={`button ${mode === 'login' ? 'button--primary' : 'button--ghost'}`} type="button" onClick={() => setMode('login')}>Вход</button>
-            <button className={`button ${mode === 'register' ? 'button--primary' : 'button--ghost'}`} type="button" onClick={() => setMode('register')}>Регистрация</button>
+            <button className={`button ${mode === 'login' ? 'button--active' : 'button--ghost'}`} type="button" onClick={() => setMode('login')}>Вход</button>
+            <button className={`button ${mode === 'register' ? 'button--active' : 'button--ghost'}`} type="button" onClick={() => setMode('register')}>Регистрация</button>
           </div>
 
           {mode === 'register' ? (
@@ -62,7 +62,7 @@ export function LoginPage({ onAuthed }: { onAuthed: (user: SessionUser) => void 
           <button className="button button--primary" type="submit" disabled={busy || !email.trim() || !password || (mode === 'register' && (password.length < 8 || name.trim().length < 2))}>
             {busy ? 'Подождите...' : mode === 'login' ? 'Войти' : 'Создать аккаунт'}
           </button>
-          <p className="muted">Демо-доступ: demo@eventlab.local / demo1234</p>
+          <p className="auth-demo">Демо-доступ: demo@eventlab.local / demo1234</p>
         </form>
       </main>
     </div>

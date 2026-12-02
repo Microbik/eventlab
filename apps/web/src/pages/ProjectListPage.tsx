@@ -46,7 +46,7 @@ export function ProjectListPage() {
   return (
     <div className="app">
       <Topbar />
-      <main className="page">
+      <main className="page page--tint">
         <form className="card stack" onSubmit={submit} style={{ marginBottom: 20, maxWidth: 620 }}>
           <h1 className="section-title" style={{ margin: 0 }}>Новый проект</h1>
           <div>

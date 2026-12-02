@@ -455,6 +455,18 @@ export function ProjectEditorPage({ initialView = 'model' }: { initialView?: 'mo
     [notes, selection]
   );
 
+  const runtimeWindow = runtimeOpen && project && graph ? (
+    <RuntimeWindow
+      ref={runtimeRef}
+      projectId={project.id}
+      graph={graph}
+      speed={runSpeed}
+      horizon={runHorizon}
+      onClose={() => setRuntimeOpen(false)}
+      onLive={handleLive}
+    />
+  ) : null;
+
   function addBlock(block: BlockDefinition, position: { x: number; y: number }) {
     commit((current) => addBlockNode(current, block, position));
   }
@@ -587,6 +599,7 @@ export function ProjectEditorPage({ initialView = 'model' }: { initialView?: 'mo
           />
 
           <aside className="editor__panel">
+            {runtimeOpen ? runtimeWindow : (
             <PropertiesPanel
               graph={graph}
               node={selectedNode}
@@ -601,6 +614,7 @@ export function ProjectEditorPage({ initialView = 'model' }: { initialView?: 'mo
               onNoteChange={(patch) => selectedNote && changeNote(selectedNote.id, patch, true)}
               onNoteDelete={() => selectedNote && deleteNote(selectedNote.id)}
             />
+            )}
           </aside>
 
           <footer className="editor__dock">
@@ -644,17 +658,7 @@ export function ProjectEditorPage({ initialView = 'model' }: { initialView?: 'mo
         </div>
       )}
 
-      {runtimeOpen && project && graph ? (
-        <RuntimeWindow
-          ref={runtimeRef}
-          projectId={project.id}
-          graph={graph}
-          speed={runSpeed}
-          horizon={runHorizon}
-          onClose={() => setRuntimeOpen(false)}
-          onLive={handleLive}
-        />
-      ) : null}
+      {view === 'code' ? runtimeWindow : null}
 
       {memberOpen ? (
         <div className="modal-backdrop" role="presentation" onClick={() => setMemberOpen(false)}>
