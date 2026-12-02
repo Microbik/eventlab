@@ -300,7 +300,7 @@ export function ModelCanvas(props: ModelCanvasProps) {
         {graph.nodes.map((node) => (
           <div
             key={node.id}
-            className={`model-node ${selection?.type === 'node' && selection.id === node.id ? 'model-node--selected' : ''}`}
+            className={`model-node model-node--${node.kind} ${selection?.type === 'node' && selection.id === node.id ? 'model-node--selected' : ''}`}
             style={{ transform: `translate(${node.x}px, ${node.y}px)` }}
             role="button"
             tabIndex={0}
