@@ -28,7 +28,12 @@ export function Topbar({ title, inline, actions }: TopbarProps) {
       {inline ?? <span className="topbar__subtitle">{title ?? 'дискретно-событийное моделирование'}</span>}
       <div className="topbar__actions">
         {actions}
-        {getUser() ? <button className="button button--ghost" type="button" onClick={() => void logout()}>Выйти</button> : null}
+        {getUser() ? (
+          <>
+            <span className="topbar__user" title={getUser()?.email}>{getUser()?.name}</span>
+            <button className="button topbar__logout" type="button" onClick={() => void logout()}>Выйти</button>
+          </>
+        ) : null}
       </div>
     </header>
   );
