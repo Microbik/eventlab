@@ -26,9 +26,9 @@ const simulationSchema = z.object({
 });
 
 const liveRunSchema = z.object({
-  metrics: z.record(z.unknown()),
-  events: z.array(z.record(z.unknown())),
-  nodeMetrics: z.array(z.record(z.unknown())),
+  metrics: z.record(z.string(), z.unknown()),
+  events: z.array(z.record(z.string(), z.unknown())),
+  nodeMetrics: z.array(z.record(z.string(), z.unknown())),
   durationMs: z.number().int().min(0).max(2_147_483_647)
 });
 
