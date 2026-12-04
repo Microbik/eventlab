@@ -3,7 +3,7 @@ import type { BlockDefinition, NodeKind } from './types.js';
 export const NODE_LABELS: Record<NodeKind, string> = {
   source: 'Источник',
   queue: 'Очередь',
-  service: 'Сервер',
+  service: 'Процесс',
   gate: 'Ветвление',
   sink: 'Завершение'
 };
@@ -27,7 +27,7 @@ export const BUILT_IN_BLOCKS: BlockDefinition[] = [
     outputs: 1  },
   {
     id: 'service',
-    name: 'Сервер',
+    name: 'Процесс',
     kind: 'service',
     category: 'Обработка',
     defaults: { servers: 1, duration: { type: 'constant', value: 3 } },
