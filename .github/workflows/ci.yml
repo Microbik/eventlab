@@ -105,25 +105,21 @@ jobs:
   deploy-staging:
     name: Deploy to Staging
     needs: test
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    runs-on: ubuntu-latest
+    if: (github.ref == 'refs/heads/main' && github.event_name == 'push') || github.event_name == 'workflow_dispatch'
+    runs-on: [self-hosted]
     environment: staging
-    env:
-      STAGING_HOST: ${{ secrets.STAGING_HOST }}
-      STAGING_USER: ${{ secrets.STAGING_USER }}
-      STAGING_SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
-      - name: Check staging configuration
-        if: env.STAGING_HOST == '' || env.STAGING_USER == '' || env.STAGING_SSH_KEY == ''
-        run: echo "::warning::STAGING_HOST/STAGING_USER/STAGING_SSH_KEY не заданы — деплой пропущен."
-      - name: Build and ship images
-        if: env.STAGING_HOST != '' && env.STAGING_USER != '' && env.STAGING_SSH_KEY != ''
+      - name: Deploy staging stack via docker compose
         run: |
-          echo "$STAGING_SSH_KEY" > /tmp/key && chmod 600 /tmp/key
-          docker build -f Dockerfile.api -t eventlab-api .
-          docker build -f Dockerfile.web -t eventlab-web .
-          docker save eventlab-api eventlab-web | gzip > /tmp/images.tgz
-          scp -i /tmp/key -o StrictHostKeyChecking=no /tmp/images.tgz "$STAGING_USER@$STAGING_HOST":/tmp/
-          scp -i /tmp/key -o StrictHostKeyChecking=no docker-compose.yml "$STAGING_USER@$STAGING_HOST":/opt/eventlab/
-          ssh -i /tmp/key -o StrictHostKeyChecking=no "$STAGING_USER@$STAGING_HOST" "cd /opt/eventlab && docker load < /tmp/images.tgz && docker compose up -d"
+          docker compose -p eventlab-staging -f docker-compose.staging.yml --env-file /d/eventlab/.env.staging up -d --build
+          docker compose -p eventlab-staging -f docker-compose.staging.yml --env-file /d/eventlab/.env.staging ps
+      - name: Health-check (LAN + публичный URL)
+        run: |
+          sleep 20
+          curl -fsS http://localhost:8080/api/health
+          echo
+          curl -fsS -o /dev/null -w "public site: %{http_code}\n" https://eventlab-proj.ru/ || echo "::warning::публичный URL недоступен (zapret/cloudflared?)"
