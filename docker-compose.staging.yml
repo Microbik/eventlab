@@ -44,12 +44,12 @@ services:
       - api
 
   cloudflared:
-    image: cloudflare/cloudflared:latest
+    image: cloudflare/cloudflared:2026.11.1
     restart: unless-stopped
-    # Быстрый туннель: публичный https://<random>.trycloudflare.com, URL виден в `docker compose logs cloudflared`.
-    # Для постоянного URL: зарегистрируйте именованный туннель и замените command на
-    # `tunnel --no-autoupdate run --token ${TUNNEL_TOKEN}` + добавьте ingress-правило на http://web:80.
-    command: tunnel --no-autoupdate --url http://web:80
+    # Именованный туннель: постоянный адрес настраивается в Cloudflare Zero Trust
+    # (Tunnels → <туннель> → Public Hostname → http://web:80). Токен — в .env.staging.
+    # --protocol quic: с запущенным zapret UDP/QUIC проходит pre-check, TCP — нет.
+    command: tunnel --no-autoupdate run --protocol quic --token ${TUNNEL_TOKEN:?Задайте TUNNEL_TOKEN в .env.staging}
     depends_on:
       - web
 
