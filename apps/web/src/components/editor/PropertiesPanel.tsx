@@ -62,7 +62,7 @@ export function PropertiesPanel(props: PropertiesPanelProps) {
             ) : null}
             {node.kind === 'service' ? (
               <>
-                <NumberField label="Параллельных серверов" value={Number(node.config.servers)} onChange={(servers) => onNodeConfigChange({ servers: Math.max(1, Math.round(servers)) })} />
+                <NumberField label="Параллельных процессов" value={Number(node.config.servers)} onChange={(servers) => onNodeConfigChange({ servers: Math.max(1, Math.round(servers)) })} />
                 <DistributionField label="Длительность обработки" value={node.config.duration as Distribution} onChange={(duration) => onNodeConfigChange({ duration })} />
               </>
             ) : null}

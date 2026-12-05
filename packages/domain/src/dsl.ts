@@ -167,8 +167,8 @@ export function validateModel(model: SimulationModel): string[] {
       errors.push(`Очередь ${node.id} требует capacity >= 1.`);
     }
     if (node.kind === 'service') {
-      if (!Number.isInteger(node.config.servers) || Number(node.config.servers) < 1) errors.push(`Сервер ${node.id} требует servers >= 1.`);
-      if (!isDistribution(node.config.duration)) errors.push(`Сервер ${node.id} требует duration.`);
+      if (!Number.isInteger(node.config.servers) || Number(node.config.servers) < 1) errors.push(`Процесс ${node.id} требует servers >= 1.`);
+      if (!isDistribution(node.config.duration)) errors.push(`Процесс ${node.id} требует duration.`);
     }
     if (node.kind === 'gate' && (Number(node.config.probability) < 0 || Number(node.config.probability) > 1)) {
       errors.push(`Вероятность блока ${node.id} должна быть от 0 до 1.`);
@@ -344,7 +344,7 @@ export function createDefaultModel(): SimulationModel {
     nodes: [
       { id: 'arrivals', kind: 'source', name: 'Источник', x: 40, y: 190, config: { interval: { type: 'exponential', mean: 4 } } },
       { id: 'queue', kind: 'queue', name: 'Очередь', x: 300, y: 190, config: { capacity: 20 } },
-      { id: 'checkout', kind: 'service', name: 'Сервер', x: 560, y: 190, config: { servers: 2, duration: { type: 'uniform', min: 2, max: 5 } } },
+      { id: 'checkout', kind: 'service', name: 'Процесс', x: 560, y: 190, config: { servers: 2, duration: { type: 'uniform', min: 2, max: 5 } } },
       { id: 'done', kind: 'sink', name: 'Завершение', x: 820, y: 190, config: {} }
     ],
     edges: [
