@@ -220,7 +220,7 @@ export function RuntimeWindow({ projectId, graph, speed, horizon, onClose, onLiv
 
       <div className="runtime__metrics">
         <div><strong>{snapshot?.generated ?? 0}</strong><span>создано</span></div>
-        <div><strong>{snapshot?.completed ?? 0}</strong><span>обслужено</span></div>
+        <div><strong>{snapshot?.completed ?? 0}</strong><span>обработано</span></div>
         <div><strong>{snapshot?.dropped ?? 0}</strong><span>отказов</span></div>
         <div><strong>{(snapshot?.avgWait ?? 0).toFixed(2)}</strong><span>ср. ожидание</span></div>
         <div><strong>{(snapshot?.avgQueueLength ?? 0).toFixed(2)}</strong><span>ср. очередь</span></div>
@@ -233,14 +233,14 @@ export function RuntimeWindow({ projectId, graph, speed, horizon, onClose, onLiv
           <AxisChart points={queueSeries} yCaption="очередь, шт" />
         </div>
         <div className="runtime__chart">
-          <span className="muted">Обслужено</span>
-          <AxisChart points={completedSeries} yCaption="обслужено, шт" />
+          <span className="muted">Обработано</span>
+          <AxisChart points={completedSeries} yCaption="обработано, шт" />
         </div>
       </div>
 
       <table className="runtime__table">
         <thead>
-          <tr><th>Блок</th><th>Очередь</th><th>Серверы</th><th>Загрузка</th></tr>
+          <tr><th>Блок</th><th>Очередь</th><th>Процессы</th><th>Загрузка</th></tr>
         </thead>
         <tbody>
           {(snapshot?.nodes ?? []).map((node) => (

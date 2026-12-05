@@ -262,7 +262,7 @@ export function createEngine(model: SimulationModel, options: EngineOptions = {}
     if (node.kind === 'service') {
       const active = activeServices.get(nodeId) ?? [];
       if (active.length >= Number(node.config.servers)) {
-        drop(entity, nodeId, time, 'Все серверы заняты, входной очереди нет.');
+        drop(entity, nodeId, time, 'Все процессы заняты, входной очереди нет.');
       } else {
         startService(node, entity, time);
       }

@@ -81,7 +81,7 @@ export function ProjectListPage() {
               </div>
               <div className="metric-strip">
                 <div><strong>{project.graph.nodes.length}</strong><span>блоков</span></div>
-                <div><strong>{project.latestMetrics?.completed ?? '—'}</strong><span>обслужено</span></div>
+                <div><strong>{project.latestMetrics?.completed ?? '—'}</strong><span>обработано</span></div>
                 <div><strong>{project.latestMetrics ? `${Math.round(project.latestMetrics.utilization * 100)}%` : '—'}</strong><span>загрузка</span></div>
               </div>
               <div className="row">
