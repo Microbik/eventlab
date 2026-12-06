@@ -557,7 +557,6 @@ export function ProjectEditorPage({ initialView = 'model' }: { initialView?: 'mo
                       {tool.label}
                     </button>
                   ))}
-                  <p className="muted">Клик по холсту добавит аннотацию, двойной клик — правка текста, Delete — удаление.</p>
                 </div>
               </section>
             </aside>
