@@ -103,23 +103,34 @@ jobs:
       - run: npm test
 
   deploy-staging:
-    name: Deploy to Staging
+    name: Deploy to VPS
     needs: test
     if: (github.ref == 'refs/heads/main' && github.event_name == 'push') || github.event_name == 'workflow_dispatch'
-    runs-on: [self-hosted]
+    runs-on: [self-hosted, linux, eventlab-vps]
     environment: staging
+    permissions:
+      contents: read
+      packages: read
+    env:
+      IMAGE_TAG: ${{ github.sha }}
     defaults:
       run:
         shell: bash
     steps:
       - uses: actions/checkout@v4
-      - name: Deploy staging stack via docker compose
+      - name: Login to GHCR (ephemeral token)
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Deploy stack via docker compose
         run: |
-          docker compose -p eventlab-staging -f docker-compose.staging.yml --env-file /d/eventlab/.env.staging up -d --build
-          docker compose -p eventlab-staging -f docker-compose.staging.yml --env-file /d/eventlab/.env.staging ps
-      - name: Health-check (LAN + публичный URL)
+          docker compose -p eventlab -f docker-compose.vps.yml --env-file /opt/eventlab/.env.staging pull
+          docker compose -p eventlab -f docker-compose.vps.yml --env-file /opt/eventlab/.env.staging up -d
+          docker compose -p eventlab -f docker-compose.vps.yml --env-file /opt/eventlab/.env.staging ps
+      - name: Health-check (local + public URL)
         run: |
-          sleep 20
-          curl -fsS http://localhost:8080/api/health
+          sleep 15
+          curl -fsS http://127.0.0.1:8080/api/health
           echo
-          curl -fsS -o /dev/null -w "public site: %{http_code}\n" https://eventlab-proj.ru/ || echo "::warning::публичный URL недоступен (zapret/cloudflared?)"
+          curl -fsS -o /dev/null -w "public site: %{http_code}\n" https://eventlab-proj.ru/ || echo "::warning::публичный URL пока недоступен (DNS/сертификат?)"
+      - name: Logout GHCR
+        if: always()
+        run: docker logout ghcr.io
