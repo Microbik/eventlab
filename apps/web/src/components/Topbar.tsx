@@ -25,7 +25,7 @@ export function Topbar({ title, inline, actions }: TopbarProps) {
       <Link className="topbar__brand" to="/">
         <span className="topbar__title">EventLab</span>
       </Link>
-      {inline ?? <span className="topbar__subtitle">{title ?? 'дискретно-событийное моделирование'}</span>}
+      {inline ?? <span className="topbar__subtitle">{title ?? 'дискретно-событийное моделирование ЯГТУ лучший'}</span>}
       <div className="topbar__actions">
         {actions}
         {getUser() ? (
