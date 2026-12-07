@@ -39,8 +39,12 @@ export function ProjectListPage() {
 
   async function remove(project: Project) {
     if (!window.confirm(`Удалить проект "${project.name}"?`)) return;
-    await api.deleteProject(project.id);
-    setProjects((current) => current.filter((item) => item.id !== project.id));
+    try {
+      await api.deleteProject(project.id);
+      setProjects((current) => current.filter((item) => item.id !== project.id));
+    } catch (cause) {
+      setError(cause instanceof ApiError ? cause.message : 'Не удалось удалить проект.');
+    }
   }
 
   return (
